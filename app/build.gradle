@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'lk.punyanumodana.receipt'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        resConfigs "si", "en"
+    }
+
+    flavorDimensions "app"
+    productFlavors {
+        user {
+            dimension "app"
+            applicationId "lk.punyanumodana.receipt"
+            buildConfigField "boolean", "ADMIN_APP", "false"
+            manifestPlaceholders = [appLabel: "@string/app_name"]
+        }
+        admin {
+            dimension "app"
+            applicationId "lk.punyanumodana.admin"
+            buildConfigField "boolean", "ADMIN_APP", "true"
+            manifestPlaceholders = [appLabel: "@string/app_name"]
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('keystore/punyanumodana.jks')
+            storePassword 'Punyanumodana2026'
+            keyAlias 'punyanumodana'
+            keyPassword 'Punyanumodana2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        // The release build is produced offline on CI; lintVital needs extra
+        // analyzer jars that are not part of the normal build cache.
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+}

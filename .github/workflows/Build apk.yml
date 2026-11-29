@@ -1,0 +1,71 @@
+name: Build APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/Build apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build user and admin APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 platform and build tools 34
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install 'platforms;android-35' 'build-tools;34.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build release APKs
+        run: ./gradlew --no-daemon --stacktrace clean assembleUserRelease assembleAdminRelease
+
+      - name: Name APK files
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/user/release/app-user-release.apk dist/Punyanumodana.apk
+          cp app/build/outputs/apk/admin/release/app-admin-release.apk dist/Punyanumodana-Admin.apk
+          sha256sum dist/Punyanumodana.apk dist/Punyanumodana-Admin.apk | tee dist/SHA256SUMS.txt
+          ls -lh dist
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Punyanumodana-APKs
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
