@@ -45,15 +45,13 @@ public class MainActivity extends BaseActivity {
     private Bitmap previewBitmap;
     private RectF currentRegion;
     private boolean busy;
+    private TextView usageTitle;
+    private TextView usageDetail;
+    private TextView usageButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!ActivationStore.isActivated(this)) {
-            startActivity(new Intent(this, ActivationActivity.class));
-            finish();
-            return;
-        }
         currentRegion = TemplateManager.region(this);
 
         LinearLayout root = Ui.vertical(this);
@@ -66,6 +64,7 @@ public class MainActivity extends BaseActivity {
         LinearLayout content = Ui.vertical(this);
         content.setPadding(dp(16), dp(16), dp(16), dp(26));
 
+        content.addView(buildUsageCard());
         content.addView(buildTemplateCard());
         content.addView(buildDetailsCard());
         content.addView(buildManualCard());
@@ -84,6 +83,55 @@ public class MainActivity extends BaseActivity {
         setContentView(root);
 
         refreshTemplatePreview();
+        refreshUsage();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshUsage();
+    }
+
+    private LinearLayout buildUsageCard() {
+        LinearLayout card = Ui.card(this);
+        LinearLayout row = Ui.horizontal(this);
+        LinearLayout texts = Ui.vertical(this);
+        usageTitle = Ui.title(this, "", 16f, Palette.MAROON);
+        usageDetail = Ui.small(this, "");
+        texts.addView(usageTitle);
+        texts.addView(usageDetail);
+        row.addView(texts, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        usageButton = Ui.primaryButton(this, "සක්‍රීය කරන්න",
+                v -> startActivity(new Intent(this, ActivationActivity.class)));
+        LinearLayout.LayoutParams buttonLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        buttonLp.leftMargin = dp(10);
+        row.addView(usageButton, buttonLp);
+        card.addView(row);
+        return card;
+    }
+
+    private void refreshUsage() {
+        if (usageTitle == null) {
+            return;
+        }
+        if (ActivationStore.isActivated(this)) {
+            usageTitle.setText("සක්‍රීය කර ඇත — අසීමිත පත්");
+            usageDetail.setVisibility(View.GONE);
+            usageButton.setVisibility(View.GONE);
+            return;
+        }
+        usageDetail.setVisibility(View.VISIBLE);
+        usageButton.setVisibility(View.VISIBLE);
+        int remaining = UsageStore.remaining(this);
+        if (remaining > 0) {
+            usageTitle.setText("නොමිලේ පත් ඉතිරිය: " + remaining + " / " + UsageStore.FREE_LIMIT);
+            usageDetail.setText("ඇප් එක සක්‍රීය කළ පසු පත් සීමාවකින් තොරව සෑදිය හැක.");
+        } else {
+            usageTitle.setText("නොමිලේ පත් " + UsageStore.FREE_LIMIT + " අවසන්");
+            usageDetail.setText("දිගටම පත් සෑදීමට ඇප් එක සක්‍රීය කරන්න.");
+        }
     }
 
     private LinearLayout buildTemplateCard() {
@@ -340,6 +388,12 @@ public class MainActivity extends BaseActivity {
             showError(validation);
             return;
         }
+        if (!UsageStore.canGenerate(this)) {
+            showError("නොමිලේ පත් " + UsageStore.FREE_LIMIT
+                    + " අවසන්. දිගටම පත් සෑදීමට ඇප් එක සක්‍රීය කරන්න.");
+            refreshUsage();
+            return;
+        }
         showError(null);
         Ui.hideKeyboard(this, getCurrentFocus());
         setBusy(true);
@@ -368,6 +422,8 @@ public class MainActivity extends BaseActivity {
                     }
                     setBusy(false);
                     keepScreenAwake(false);
+                    UsageStore.recordGeneration(MainActivity.this);
+                    refreshUsage();
                     Intent intent = new Intent(MainActivity.this, PreviewActivity.class);
                     intent.putExtra(PreviewActivity.EXTRA_IMAGE_PATH,
                             finalOutput.getAbsolutePath());

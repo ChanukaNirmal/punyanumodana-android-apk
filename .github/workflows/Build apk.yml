@@ -52,7 +52,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build release APKs
-        run: ./gradlew --no-daemon --stacktrace clean assembleUserRelease assembleAdminRelease
+        run: ./gradlew --no-daemon --stacktrace -PwebAppUrl="${{ vars.WEB_APP_URL }}" clean assembleUserRelease assembleAdminRelease
 
       - name: Name APK files
         run: |

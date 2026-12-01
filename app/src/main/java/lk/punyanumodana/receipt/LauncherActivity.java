@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 
-/** Sends each flavor to the correct first screen. */
+/** Sends the user flavor to the web app wrapper and the admin flavor to the admin tool. */
 public class LauncherActivity extends Activity {
 
     @Override
@@ -13,10 +13,8 @@ public class LauncherActivity extends Activity {
         Intent next;
         if (BuildConfig.ADMIN_APP) {
             next = new Intent(this, AdminActivity.class);
-        } else if (ActivationStore.isActivated(this)) {
-            next = new Intent(this, MainActivity.class);
         } else {
-            next = new Intent(this, ActivationActivity.class);
+            next = new Intent(this, WebAppActivity.class);
         }
         startActivity(next);
         finish();

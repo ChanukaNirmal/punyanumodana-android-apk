@@ -11,6 +11,14 @@
 
 GitHub Actions `Build apk.yml` workflow එකෙන් මේ නම් දෙකෙන්ම APK සාදා `Punyanumodana-APKs` artifact එකට දමයි.
 
+### User APK එක = Web app එකේ WebView wrapper
+
+User APK එක hosted web app එක (`WEB_APP_URL`) WebView එකක විවෘත කරයි. එබැවින් web app එකේ වෙනස්කම් host එකට upload කළ පසු Android app එකට APK නැවත build කිරීම අවශ්‍ය නොවේ (service worker network-first ලෙස web app එක යාවත්කාලීන කරයි).
+
+- GitHub repository එකේ **Settings → Secrets and variables → Actions → Variables** තුළ `WEB_APP_URL` (උදා: `https://punyanumodana.example.org/`) සකසන්න. HTTPS විය යුතුය.
+- Local build එකේදී: `./gradlew -PwebAppUrl=https://... assembleUserRelease`. URL එක නොමැති APK එකක් ආරම්භයේදී පණිවිඩයක් පමණක් පෙන්වයි.
+- Admin APK එක web app එක භාවිත නොකරයි; Approve Key සෑදීම එහි ඇත.
+
 මේ ෆෝල්ඩරයේ `dist/` තුළ build කරන ලද `Punyanumodana.apk`, `Punyanumodana-Admin.apk` සහ `SHA256SUMS.txt` ඇත.
 
 ## Web app (iPhone / Apple)
@@ -19,7 +27,7 @@ GitHub Actions `Build apk.yml` workflow එකෙන් මේ නම් දෙ�
 
 - **Hosting:** `web app/` ෆෝල්ඩරයේ **ඇතුළත** ගොනු HTTPS static host එකකට upload කරන්න (Netlify, Cloudflare Pages, GitHub Pages හෝ වෙනත් host). `file://` ලෙස double-click කරන්න එපා.
 - **iPhone install:** Safari → Share → **Add to Home Screen**. Apple, වෙබ් අඩවියකට ස්වයංක්‍රීයව install කිරීමට ඉඩ නොදේ; app එකේ Install App බොත්තම නිවැරදි පියවර පෙන්වයි.
-- **Activation:** Request Key එක Admin app එකට යවා, ලැබෙන Approve Key එක paste කර එක් වරක් activate කරන්න. ඉන් පසු approval එක locally verify වී සෘජුවම විවෘත වේ.
+- **Free use & activation:** උපාංගයකට පත් **3** ක් නොමිලේ සෑදිය හැක. ඉන් පසු Request Key එක Admin app එකට යවා, ලැබෙන Approve Key එක paste කර එක් වරක් activate කරන්න; activate කළ පසු අසීමිත පත් සෑදිය හැක. Approval එක locally verify වී සෘජුවම විවෘත වේ.
 - **Safari → Home Screen:** iPhone Home Screen web apps Safari storage එකෙන් වෙන්ව පවතී. App එකේ cookie/hash handoff එක සහ **Transfer code** එක මගින් approval එක රැගෙන යා හැක. Activation එක localStorage, `pnm_activation` cookie සහ IndexedDB යන තැනක verified පිටපත් ලෙස තබා, සෑම launch එකකදීම නැවත verify කරයි. වඩාත්ම විශ්වාසදායක ක්‍රමය: පළමුව Home Screen එකට එකතු කර, installed app එක තුළ activate කරන්න.
 - **Security:** Web app එකේ ඇත්තේ public key එක පමණි. මුළු repository එක public host එකකට හෝ public GitHub repo එකකට දාන්න එපා; Admin private key සහ keystore repository එකේ ඇත.
 

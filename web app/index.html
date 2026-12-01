@@ -37,6 +37,7 @@
 
     <main class="app-main">
       <section id="activationView" class="activation-view">
+        <button id="closeActivationBtn" class="btn btn-quiet btn-small back-btn" type="button">← ආපසු</button>
         <div class="activation-intro">
           <p class="kicker">එක් වරක් සක්‍රීය කරන්න</p>
           <h2>ඔබගේ පුණ්‍යානුමෝදනා පත් <span>තත්පර කිහිපයකින්</span></h2>
@@ -105,7 +106,15 @@
             <h2>අලුත් පත් සාදන්න</h2>
             <p class="intro-copy">පෝස්ටරය තෝරා, විස්තර පුරවා, පත සාදන්න.</p>
           </div>
-          <span class="status-pill"><span></span>සක්‍රීයයි</span>
+          <span class="status-pill"><span></span><span id="statusText">නොමිලේ</span></span>
+        </div>
+
+        <div class="card usage-card">
+          <div>
+            <strong id="usageTitle"></strong>
+            <p id="usageDetail" class="hint"></p>
+          </div>
+          <button id="openActivationBtn" class="btn btn-gold btn-small" type="button" hidden>සක්‍රීය කරන්න</button>
         </div>
 
         <form id="receiptForm" novalidate>
@@ -163,6 +172,16 @@
                     <input id="genderFemale" type="radio" name="gender" value="female">
                     <span class="choice-body"><span class="choice-dot"></span><span><b>ගැහැණු</b><small>මහත්මියටත් · එතුමියගේ</small></span></span>
                   </label>
+                </div>
+              </div>
+              <div class="field photo-field">
+                <span class="field-label">දායකයාගේ ඡායාරූපය <small>(අවශ්‍ය නම් පමණි)</small></span>
+                <div class="photo-picker">
+                  <div id="photoPreview" class="photo-preview" hidden><img id="photoPreviewImg" alt="දායකයාගේ ඡායාරූපය"></div>
+                  <div class="button-row">
+                    <button id="donorPhotoBtn" class="btn btn-quiet btn-small" type="button">ඡායාරූපය එක් කරන්න</button>
+                    <button id="removePhotoBtn" class="btn btn-quiet btn-small" type="button" hidden>ඉවත් කරන්න</button>
+                  </div>
                 </div>
               </div>
             </section>
@@ -261,6 +280,7 @@
   </div>
   <div id="printArea" aria-hidden="true"><img id="printImage" alt=""></div>
   <input id="templateInput" type="file" accept="image/*" hidden>
+  <input id="donorPhotoInput" type="file" accept="image/*" hidden>
 
   <noscript>
     <div class="noscript">මෙම ඇප් එක භාවිත කිරීමට JavaScript සක්‍රීය කරන්න.</div>

@@ -18,7 +18,7 @@ public class ActivationActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (ActivationStore.isActivated(this)) {
-            openMain();
+            finish();
             return;
         }
         final String requestKey = ActivationStore.getOrCreateRequestKey(this);
@@ -123,7 +123,7 @@ public class ActivationActivity extends BaseActivity {
             }
             if (ActivationStore.activate(this, code)) {
                 Ui.toast(this, "ඇප් එක සක්‍රීය කරන ලදී");
-                openMain();
+                finish();
             } else {
                 showError("Approve Key එක වැරදිය. Admin App එකෙන් ලැබුණු සම්පූර්ණ key එක paste කරන්න.");
             }
@@ -155,8 +155,4 @@ public class ActivationActivity extends BaseActivity {
         errorView.setVisibility(View.VISIBLE);
     }
 
-    private void openMain() {
-        startActivity(new Intent(this, MainActivity.class));
-        finish();
-    }
 }

@@ -138,6 +138,66 @@ final class ExportManager {
         return createShareIntent(context, file, "application/pdf", whatsappOnly, caption);
     }
 
+    /** Saves bytes handed over by the web app (WebView bridge) to Downloads. */
+    static String saveDownload(Context context, byte[] data, String name, String mime) throws IOException {
+        String safe = safeName(name);
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentResolver resolver = context.getContentResolver();
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Files.FileColumns.DISPLAY_NAME, safe);
+            values.put(MediaStore.Files.FileColumns.MIME_TYPE, mime);
+            values.put(MediaStore.Files.FileColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
+            values.put(MediaStore.Files.FileColumns.IS_PENDING, 1);
+            Uri uri = resolver.insert(
+                    MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values);
+            if (uri == null) {
+                throw new IOException("Downloads ෆෝල්ඩරයේ ගොනුවක් සැදිය නොහැක");
+            }
+            try (OutputStream out = resolver.openOutputStream(uri)) {
+                if (out == null) {
+                    throw new IOException("ගොනුව සුරැකින්න නොහැක");
+                }
+                out.write(data);
+            } catch (IOException ex) {
+                resolver.delete(uri, null, null);
+                throw ex;
+            }
+            values.clear();
+            values.put(MediaStore.Files.FileColumns.IS_PENDING, 0);
+            resolver.update(uri, values, null, null);
+            return "Downloads/" + FOLDER + "/" + safe;
+        }
+
+        File folder = new File(Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_DOWNLOADS), FOLDER);
+        if (!folder.exists() && !folder.mkdirs()) {
+            throw new IOException("Downloads ෆෝල්ඩරය සැදිය නොහැක");
+        }
+        File target = new File(folder, safe);
+        try (FileOutputStream out = new FileOutputStream(target)) {
+            out.write(data);
+        }
+        MediaScannerConnection.scanFile(context,
+                new String[]{target.getAbsolutePath()}, new String[]{mime}, null);
+        return target.getAbsolutePath();
+    }
+
+    /** Shares bytes handed over by the web app (WebView bridge). */
+    static Intent createBytesShareIntent(Context context, byte[] data, String extension,
+                                         String mime, boolean whatsappOnly, String caption) throws IOException {
+        File file = shareFile(context, extension);
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(data);
+        }
+        return createShareIntent(context, file, mime, whatsappOnly, caption);
+    }
+
+    private static String safeName(String name) {
+        String cleaned = name == null ? "" : name.replaceAll("[^A-Za-z0-9._-]", "_");
+        return cleaned.isEmpty() ? fileName("bin") : cleaned;
+    }
+
     private static Intent createShareIntent(Context context, File file, String mime,
                                             boolean whatsappOnly, String caption) {
         Uri uri = ReceiptFileProvider.uriFor(context, file);

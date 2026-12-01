@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+// Public https URL of the hosted web app, e.g. -PwebAppUrl=https://example.org/
+def webAppUrl = findProperty('webAppUrl') ?: ''
+if (webAppUrl && !webAppUrl.startsWith('https://')) {
+    throw new GradleException('webAppUrl must be an https:// URL')
+}
+
 android {
     namespace 'lk.punyanumodana.receipt'
     compileSdk 35
@@ -12,6 +18,7 @@ android {
         versionCode 1
         versionName "1.0.0"
         resConfigs "si", "en"
+        buildConfigField "String", "WEB_APP_URL", "\"${webAppUrl}\""
     }
 
     flavorDimensions "app"
